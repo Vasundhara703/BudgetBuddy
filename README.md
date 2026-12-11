@@ -2,6 +2,8 @@
 
 BudgetBuddy is a small, single-user expense tracker for recording everyday spending and seeing where money goes. Add expenses, review monthly totals, and find transactions with search and category filters. Amounts are displayed in Indian rupees (INR).
 
+**Live demo:** [Open BudgetBuddy](https://budgetbuddy-black-nine.vercel.app/)
+
 ## Features
 
 - Add an expense with a title, amount, category, date, and optional note.
@@ -97,6 +99,7 @@ Atlas must allow network connections from the Vercel function. Vercel’s defaul
 
 ## API
 
+- `GET /api/health` — reports API status and MongoDB connection state.
 - `GET /api/expenses?month=YYYY-MM&category=Food&search=coffee`
 - `POST /api/expenses` with JSON such as `{ "title": "Coffee", "amount": 180, "category": "Food", "date": "2026-12-11", "note": "" }`
 - `DELETE /api/expenses/:id`
