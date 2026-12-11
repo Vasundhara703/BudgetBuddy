@@ -1,50 +1,108 @@
 # BudgetBuddy — Personal Expense Tracker
 
-A small MERN app for recording everyday expenses, seeing monthly totals, and filtering a transaction history. React + Vite frontend, Express/Node API, and MongoDB through Mongoose.
+BudgetBuddy is a small, single-user expense tracker for recording everyday spending and seeing where money goes. Add expenses, review monthly totals, and find transactions with search and category filters. Amounts are displayed in Indian rupees (INR).
 
 ## Features
 
-- Add expenses with a title, amount, category, date, and optional note.
-- Browse monthly totals and a top spending category.
-- Search by expense title and filter by category.
-- Delete an expense and view a date-grouped activity list.
-- API and database errors are surfaced in the interface; inputs are validated in the form and API/model.
+- Add an expense with a title, amount, category, date, and optional note.
+- View monthly spending totals, expense counts, and the top category in the current view.
+- Browse months and filter transactions by category or title search.
+- Review expenses grouped by date and delete entries.
+- Get form and API validation feedback, loading states, and database error messages.
+- Enjoy a responsive beige-and-pink interface with a Framer Motion teddy-and-balloons illustration.
 
-## Run locally
+## Technologies
 
-Requirements: Node.js 18+ and MongoDB running locally (or set `MONGODB_URI`).
+- **MongoDB Atlas / MongoDB** — persistent expense storage.
+- **Express.js** — REST API and input validation.
+- **React** — interactive user interface.
+- **Node.js** — server runtime.
+- **Mongoose** — MongoDB models and validation.
+- **Vite** — frontend development server and production build.
+- **Framer Motion** — floating teddy bear and balloon animation, with reduced-motion support.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[React app<br/>client/src] -->|/api requests| Vite[Vite dev proxy]
+  Vite -->|port 5002| API[Express API<br/>server/index.js]
+  API --> Routes[Expense routes and validation]
+  Routes --> Model[Mongoose Expense model]
+  Model --> DB[(MongoDB)]
+```
+
+The frontend calls `/api/expenses` for listing, adding, and deleting expenses. During development Vite proxies API requests to Express on port 5002. Express validates input and uses the Mongoose model to read and write the `expenses` collection in the `personal-expense-tracker` database.
+
+## Setup and installation
+
+Requirements: Node.js 18+ and an available MongoDB database. A MongoDB Atlas cluster works; for Atlas, add your current IP to **Network Access** and create a database user with read/write access.
+
+Clone the repository and install the packages:
 
 ```sh
-cd "personal expense tracker"
+git clone https://github.com/Vasundhara703/BudgetBuddy.git
+cd BudgetBuddy
 npm install
 cp .env.example .env
+```
+
+Edit `.env` and set the Atlas URI. Keep this file private; it is ignored by Git. Replace the placeholders with your database user, password, and cluster host:
+
+```env
+PORT=5002
+MONGODB_URI=mongodb+srv://<db_user>:<url_encoded_password>@<cluster-host>/personal-expense-tracker?retryWrites=true&w=majority&authSource=admin
+```
+
+For a local MongoDB server, use:
+
+```env
+MONGODB_URI=mongodb://127.0.0.1:27017/personal-expense-tracker
+```
+
+## Run the application
+
+From the project folder, start the API and frontend together:
+
+```sh
 npm run dev
 ```
 
-Open http://localhost:5173. The API runs at http://localhost:5002; `GET /api/health` reports API and database status. Expenses are stored in the `personal-expense-tracker` database, `expenses` collection. Currency display is Indian rupees (INR), formatted for India.
+Open the **Local** URL printed by Vite (usually `http://localhost:5173`). The API runs at `http://localhost:5002`; `GET /api/health` reports whether MongoDB is connected. If a port is already occupied, stop the other BudgetBuddy dev server before starting another copy.
+
+To make a production frontend build:
+
+```sh
+npm run build
+```
+
+## Short demo
+
+1. Start BudgetBuddy and open the Vite **Local** URL.
+2. Select **Add an expense** and enter an example such as “Groceries”, `850`, category `Food`, and today’s date.
+3. Save it. The monthly total and transaction list update with the new expense.
+4. Search for “Groceries” or choose **Food** to filter the list; use the month arrows to browse another month.
+5. Use the × button on the transaction to delete it.
 
 ## API
 
 - `GET /api/expenses?month=YYYY-MM&category=Food&search=coffee`
-- `POST /api/expenses` with JSON `{ "title": "Coffee", "amount": 4.5, "category": "Food", "date": "2026-12-11", "note": "" }`
+- `POST /api/expenses` with JSON such as `{ "title": "Coffee", "amount": 180, "category": "Food", "date": "2026-12-11", "note": "" }`
 - `DELETE /api/expenses/:id`
-
-Known limitations: no sign-in or per-user separation; this is intended for a local single-user demo. No edit flow, budgets, recurring expenses, or export. The monthly query is capped at 500 records.
 
 ## Code0 development activities
 
-Code0 (VS Code extension `frigga.code0`) with OpenRouter was used for these activities:
+Code0 (VS Code extension `frigga.code0`) with OpenRouter was used to understand and review the project. Its suggestions were checked against the source before making changes.
 
-1. **Validation and schema review:** Asked Code0 to inspect the API route and Mongoose model for concrete validation issues. It read both files and flagged missing upper bounds on expense amounts. I independently checked that amounts were constrained only to values above zero. **Outcome:** added a 1,000,000 maximum to the API, model and form.
-2. **Query-filter review:** Asked Code0 to review month, category and search edge cases. It flagged that the month regular expression accepted impossible month numbers. I verified that `2026-99` had been silently ignored and confirmed the category allowlists match and empty search correctly means no search filter. **Outcome:** month values are now strictly validated and invalid ones return HTTP 400. The review also suggested an off-by-one UTC range, which I checked against the app’s UTC date storage and retained as correct.
-3. **Frontend request/error review:** Asked Code0 for a concise review of the React request flow. It called out malformed dates reaching the API and generic errors; I verified the API now rejects non-calendar dates and the form displays API messages. I also independently identified out-of-order search responses as a race. **Outcome:** strict date validation and a request sequence guard were added. I confirmed missing-delete 404 behavior is intentional and that category arrays match between client, route and model.
-
-Code0 was used for code understanding and review suggestions. All accepted changes and dismissed findings were independently checked in the project files.
+1. **API validation and schema review:** Asked Code0 to inspect the expense route and Mongoose model. It flagged that the API had no upper bound for amounts. I independently confirmed that only a positive minimum was enforced. **Outcome:** added a 1,000,000 maximum to the API, Mongoose model, and form.
+2. **Query-filter edge cases:** Asked Code0 to review month, category, and search parameters. It flagged impossible month values. I verified that an input such as `2026-99` had previously been silently ignored, and confirmed the client, route, and model category lists match. **Outcome:** invalid month values now return HTTP 400. I checked its suggested UTC boundary concern against the app’s UTC date storage and kept the existing range logic.
+3. **Frontend request and error handling:** Asked Code0 for a concise review of the React request flow. It highlighted date and error-handling edge cases. I verified that malformed calendar dates are rejected by the API and that API messages appear in the form. I also independently identified the risk of out-of-order search responses. **Outcome:** added strict date validation and a request sequence guard. I confirmed that an empty search correctly means no search filter and that a 404 for a missing delete is intentional.
 
 ## Verification and limitations
 
-- `npm run build` — passed.
-- `node --check` for the Express server, expense route and Mongoose model — passed.
-- Mongoose document validation check — passed for a valid expense and rejected invalid title, amount and category cases.
-- Expense route handler check — passed for rejected invalid month/date/amount input and a successful month/category/search list query.
-- Full API/database workflow could not be exercised in this environment: local `mongod` could not open a network listener under the sandbox, so MongoDB-backed create/list/delete and browser workflows remain to be run on a machine with MongoDB available.
+- `npm run build` — passed after the UI and Framer Motion changes.
+- Node syntax checks for the Express server, route, and Mongoose model — passed.
+- Mongoose validation checks — passed for a valid expense and rejection of invalid title, amount, and category values.
+- Expense route handler checks — passed for invalid month/date/amount rejection and a valid filtered list query.
+- The automated checks above do not constitute a full MongoDB-backed end-to-end test. Confirm create/list/delete against your Atlas cluster before submission.
+- This demo has no sign-in or per-user separation. It is intended for one local user; it has no edit flow, budgets, recurring expenses, or export. The monthly query is capped at 500 records.
