@@ -78,10 +78,10 @@ npm run build
 
 ## Deploy on Vercel
 
-This repository is configured for Vercel to build the Vite frontend into `public/` and run the exported Express app as a serverless function. Push the latest changes to GitHub before importing the repository into Vercel.
+This repository is configured for Vercel to build the Vite frontend into `public/` and route `/api/*` requests to the Express app in `api/[...path].js`. Push the latest changes to GitHub before importing the repository into Vercel.
 
 1. In Vercel, choose **Add New → Project** and import the `BudgetBuddy` GitHub repository. Set the Root Directory to the repository root.
-2. Use the **Express** framework preset, build command `npm run build`, and output directory `public`. These values are also in `vercel.json`.
+2. Use the **Vite** framework preset, build command `npm run build`, and output directory `public`. These values are also in `vercel.json`; the API function is detected from the root `api/` directory.
 3. In the Vercel project’s **Settings → Environment Variables**, add `MONGODB_URI` with your Atlas connection string for Production (and Preview if you need preview deployments). Do not add the URI to GitHub or `VITE_` variables.
 4. Deploy, then check `<your-vercel-domain>/api/health` for `{"status":"ok","database":"connected"}`. Open the deployment’s root URL to use the app.
 
