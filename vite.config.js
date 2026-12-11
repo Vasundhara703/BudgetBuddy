@@ -5,5 +5,5 @@ export default defineConfig({
   root: 'client',
   plugins: [react()],
   server: { port: 5173, proxy: { '/api': 'http://localhost:5002' } },
-  build: { outDir: 'dist', emptyOutDir: true }
+  build: { outDir: '../public', emptyOutDir: true }
 });

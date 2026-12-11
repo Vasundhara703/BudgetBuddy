@@ -76,6 +76,17 @@ To make a production frontend build:
 npm run build
 ```
 
+## Deploy on Vercel
+
+This repository is configured for Vercel to build the Vite frontend into `public/` and run the exported Express app as a serverless function. Push the latest changes to GitHub before importing the repository into Vercel.
+
+1. In Vercel, choose **Add New → Project** and import the `BudgetBuddy` GitHub repository. Set the Root Directory to the repository root.
+2. Use the **Express** framework preset, build command `npm run build`, and output directory `public`. These values are also in `vercel.json`.
+3. In the Vercel project’s **Settings → Environment Variables**, add `MONGODB_URI` with your Atlas connection string for Production (and Preview if you need preview deployments). Do not add the URI to GitHub or `VITE_` variables.
+4. Deploy, then check `<your-vercel-domain>/api/health` for `{"status":"ok","database":"connected"}`. Open the deployment’s root URL to use the app.
+
+Atlas must allow network connections from the Vercel function. Vercel’s default function egress uses changing IPs; stable egress IPs are a separate Vercel networking feature. Atlas warns that `0.0.0.0/0` allows connections from anywhere. This app also has no sign-in, so anyone who can access the public deployment can view, add, and delete its expenses. Use only dummy/demo data unless you add authentication and configure database networking for your Vercel plan.
+
 ## Short demo
 
 1. Start BudgetBuddy and open the Vite **Local** URL.
